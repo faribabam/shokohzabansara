@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>زبان‌سرای شکوه | آموزشگاه زبان‌های خارجی</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&display=swap">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink: '#1A202C',
+          paper: '#FFFFFF',
+          mist: '#F5F7FA',
+          slate: {
+            deep: '#3B5A73',
+            mid: '#5B7A93',
+          },
+          gold: '#C9A15A',
+        },
+        fontFamily: {
+          vazir: ['Vazirmatn', 'sans-serif'],
+        },
+      }
+    }
+  }
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<style>
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Vazirmatn', sans-serif;
+    background-color: #FFFFFF;
+    color: #1A202C;
+  }
+
+  #hero-canvas-wrap { touch-action: pan-y; }
+  #hero-canvas-wrap canvas { display: block; }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .nav-link {
+    position: relative;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: -4px;
+    width: 0;
+    height: 1.5px;
+    background: #C9A15A;
+    transition: width 0.3s ease;
+  }
+  .nav-link:hover::after { width: 100%; }
+
+  .card-hover {
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px -12px rgba(59, 90, 115, 0.18);
+    border-color: #C9A15A;
+  }
+
+  .cta-btn {
+    position: relative;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .cta-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #3B5A73, #5B7A93);
+    transform: scaleX(1);
+    transition: transform 0.4s ease;
+    z-index: -1;
+  }
+  .cta-btn:hover::before {
+    transform: scaleX(1.06) scaleY(1.1);
+  }
+
+  .divider-gold {
+    height: 2px;
+    width: 56px;
+    background: linear-gradient(90deg, #C9A15A, transparent);
+  }
+
+  ::selection {
+    background: #C9A15A;
+    color: #FFFFFF;
+  }
+
+  .focus-ring:focus-visible {
+    outline: 2px solid #3B5A73;
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { transition: none; opacity: 1; transform: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+
+<body class="bg-paper text-ink antialiased overflow-x-hidden">
+
+<!-- ===================== NAVBAR ===================== -->
+<header class="fixed top-0 inset-x-0 z-50 bg-paper/80 backdrop-blur-md border-b border-mist">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10 h-20 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <div class="w-9 h-9 rounded-full bg-slate-deep flex items-center justify-center text-paper font-bold text-sm">ش</div>
+      <span class="text-xl font-extrabold tracking-tight">شکوه</span>
+    </div>
+
+    <nav class="hidden md:flex items-center gap-10 text-sm font-medium text-ink/80">
+      <a href="#home" class="nav-link focus-ring">خانه</a>
+      <a href="#features" class="nav-link focus-ring">ویژگی‌ها</a>
+      <a href="#courses" class="nav-link focus-ring">دوره‌ها</a>
+      <a href="#contact" class="nav-link focus-ring">تماس با ما</a>
+    </nav>
+
+    <a href="#contact" class="hidden sm:inline-block cta-btn bg-slate-deep text-paper text-sm font-bold px-6 py-2.5 rounded-full focus-ring">
+      ثبت‌نام رایگان
+    </a>
+
+    <button id="menu-btn" class="md:hidden text-ink focus-ring" aria-label="باز کردن منو">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+  </div>
+
+  <div id="mobile-menu" class="hidden md:hidden flex-col gap-4 px-6 pb-6 text-ink/80 font-medium bg-paper border-t border-mist">
+    <a href="#home" class="py-1 focus-ring">خانه</a>
+    <a href="#features" class="py-1 focus-ring">ویژگی‌ها</a>
+    <a href="#courses" class="py-1 focus-ring">دوره‌ها</a>
+    <a href="#contact" class="py-1 focus-ring">تماس با ما</a>
+  </div>
+</header>
+
+<!-- ===================== HERO ===================== -->
+<section id="home" class="relative pt-32 pb-20 lg:pt-40 lg:pb-32 overflow-hidden">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10 grid lg:grid-cols-2 gap-12 items-center">
+
+    <!-- Text -->
+    <div class="order-2 lg:order-1 text-center lg:text-right">
+      <div class="inline-flex items-center gap-2 bg-mist border border-slate-deep/10 rounded-full px-4 py-1.5 text-xs font-bold text-slate-deep mb-6">
+        <span class="w-1.5 h-1.5 rounded-full bg-gold"></span>
+        زبان‌سرای شکوه، دروازه‌ی زبان‌های جهان
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.25] mb-6">
+        زبان بیاموز،<br>
+        <span class="text-slate-deep">دنیا را</span> ورق بزن.
+      </h1>
+
+      <p class="text-ink/60 text-lg leading-relaxed max-w-md mx-auto lg:mx-0 mb-9">
+        با اساتید مجرب، دوره‌های حضوری و آنلاین، و مدارک معتبر بین‌المللی، مسیر یادگیری زبان را برای شما هموار می‌کنیم.
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+        <a href="#courses" class="cta-btn w-full sm:w-auto text-center bg-slate-deep text-paper font-bold px-8 py-4 rounded-full focus-ring">
+          مشاهده دوره‌ها
+        </a>
+        <a href="#contact" class="w-full sm:w-auto text-center border border-ink/15 text-ink font-bold px-8 py-4 rounded-full hover:border-slate-deep hover:text-slate-deep transition-colors focus-ring">
+          مشاوره رایگان
+        </a>
+      </div>
+
+      <div class="flex items-center justify-center lg:justify-start gap-8 mt-12 text-sm">
+        <div>
+          <div class="text-2xl font-extrabold text-slate-deep">+12</div>
+          <div class="text-ink/50">زبان زنده دنیا</div>
+        </div>
+        <div class="w-px h-8 bg-ink/10"></div>
+        <div>
+          <div class="text-2xl font-extrabold text-slate-deep">+4500</div>
+          <div class="text-ink/50">دانش‌آموز</div>
+        </div>
+        <div class="w-px h-8 bg-ink/10"></div>
+        <div>
+          <div class="text-2xl font-extrabold text-slate-deep">98٪</div>
+          <div class="text-ink/50">رضایت</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3D Canvas -->
+    <div class="order-1 lg:order-2 relative">
+      <div id="hero-canvas-wrap" class="w-full h-[340px] sm:h-[420px] lg:h-[560px] cursor-grab active:cursor-grabbing"></div>
+    </div>
+
+  </div>
+
+  <!-- soft ambient shapes -->
+  <div class="absolute -top-24 -left-24 w-96 h-96 bg-mist rounded-full blur-3xl opacity-70 pointer-events-none"></div>
+  <div class="absolute bottom-0 right-0 w-72 h-72 bg-gold/10 rounded-full blur-3xl pointer-events-none"></div>
+</section>
+
+<!-- ===================== FEATURES ===================== -->
+<section id="features" class="py-24 bg-mist">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10">
+
+    <div class="text-center max-w-xl mx-auto mb-16 reveal">
+      <div class="divider-gold mx-auto mb-4"></div>
+      <h2 class="text-3xl sm:text-4xl font-extrabold mb-4">چرا زبان‌سرای شکوه؟</h2>
+      <p class="text-ink/60 leading-relaxed">
+        ما یادگیری زبان را ساده، اصولی و لذت‌بخش می‌کنیم؛ با امکاناتی که تجربه‌ی متفاوتی می‌سازد.
+      </p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <div class="reveal card-hover bg-paper border border-transparent rounded-3xl p-8">
+        <div class="w-14 h-14 rounded-2xl bg-slate-deep/10 flex items-center justify-center mb-6">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3B5A73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l7 4v6c0 5-3 8-7 10-4-2-7-5-7-10V6l7-4z"/>
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold mb-3">اساتید مجرب</h3>
+        <p class="text-ink/60 leading-loose text-sm">
+          تدریس توسط اساتید بومی و متخصص با سال‌ها تجربه‌ی آموزشی، متناسب با سطح و هدف هر زبان‌آموز.
+        </p>
+      </div>
+
+      <div class="reveal card-hover bg-paper border border-transparent rounded-3xl p-8" style="transition-delay: 0.08s">
+        <div class="w-14 h-14 rounded-2xl bg-slate-deep/10 flex items-center justify-center mb-6">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3B5A73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold mb-3">مدرک بین‌المللی</h3>
+        <p class="text-ink/60 leading-loose text-sm">
+          دریافت گواهی‌نامه‌های معتبر و پذیرفته‌شده در سطح جهانی برای تحصیل، کار و مهاجرت.
+        </p>
+      </div>
+
+      <div class="reveal card-hover bg-paper border border-transparent rounded-3xl p-8" style="transition-delay: 0.16s">
+        <div class="w-14 h-14 rounded-2xl bg-slate-deep/10 flex items-center justify-center mb-6">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3B5A73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/>
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold mb-3">کلاس‌های آنلاین</h3>
+        <p class="text-ink/60 leading-loose text-sm">
+          دسترسی به کلاس‌های زنده و ضبط‌شده از هر نقطه‌ای، با پلتفرم اختصاصی و پشتیبانی مستمر.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===================== COURSES / CTA STRIP ===================== -->
+<section id="courses" class="py-24">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10 grid lg:grid-cols-3 gap-10 items-center">
+    <div class="lg:col-span-2 reveal">
+      <div class="divider-gold mb-4"></div>
+      <h2 class="text-3xl sm:text-4xl font-extrabold mb-4">مسیر خودت را انتخاب کن</h2>
+      <p class="text-ink/60 leading-relaxed max-w-lg">
+        از انگلیسی و آلمانی تا اسپانیایی و ژاپنی؛ دوره‌های ما برای هر سطح، از مبتدی تا پیشرفته، طراحی شده‌اند.
+      </p>
+    </div>
+    <div class="reveal lg:text-left text-center">
+      <a href="#contact" class="cta-btn inline-block bg-slate-deep text-paper font-bold px-8 py-4 rounded-full focus-ring">
+        دریافت مشاوره تحصیلی
+      </a>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-6 lg:px-10 mt-14 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="reveal border border-mist rounded-2xl p-6 text-center hover:border-gold transition-colors">
+      <div class="text-lg font-bold mb-1">انگلیسی</div>
+      <div class="text-xs text-ink/50">General &amp; IELTS</div>
+    </div>
+    <div class="reveal border border-mist rounded-2xl p-6 text-center hover:border-gold transition-colors" style="transition-delay:.06s">
+      <div class="text-lg font-bold mb-1">آلمانی</div>
+      <div class="text-xs text-ink/50">A1 تا C1</div>
+    </div>
+    <div class="reveal border border-mist rounded-2xl p-6 text-center hover:border-gold transition-colors" style="transition-delay:.12s">
+      <div class="text-lg font-bold mb-1">فرانسوی</div>
+      <div class="text-xs text-ink/50">DELF/DALF</div>
+    </div>
+    <div class="reveal border border-mist rounded-2xl p-6 text-center hover:border-gold transition-colors" style="transition-delay:.18s">
+      <div class="text-lg font-bold mb-1">ژاپنی</div>
+      <div class="text-xs text-ink/50">JLPT N5-N1</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CONTACT / FOOTER ===================== -->
+<footer id="contact" class="bg-mist border-t border-ink/5">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10 py-20 grid md:grid-cols-3 gap-12">
+
+    <div>
+      <div class="flex items-center gap-2 mb-5">
+        <div class="w-9 h-9 rounded-full bg-slate-deep flex items-center justify-center text-paper font-bold text-sm">ش</div>
+        <span class="text-xl font-extrabold">شکوه</span>
+      </div>
+      <p class="text-ink/60 text-sm leading-loose max-w-xs">
+        زبان‌سرای شکوه، همراه شما در مسیر یادگیری زبان‌های زنده‌ی دنیا؛ با کیفیت آموزشی برتر و پشتیبانی همیشگی.
+      </p>
+    </div>
+
+    <div>
+      <h4 class="font-bold mb-5">دسترسی سریع</h4>
+      <ul class="space-y-3 text-sm text-ink/60">
+        <li><a href="#home" class="hover:text-slate-deep transition-colors focus-ring">خانه</a></li>
+        <li><a href="#features" class="hover:text-slate-deep transition-colors focus-ring">ویژگی‌ها</a></li>
+        <li><a href="#courses" class="hover:text-slate-deep transition-colors focus-ring">دوره‌ها</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4 class="font-bold mb-5">ارتباط با ما</h4>
+      <ul class="space-y-3 text-sm text-ink/60">
+        <li>تهران، خیابان ولیعصر</li>
+        <li dir="ltr" class="text-right">021-9876-5432</li>
+        <li dir="ltr" class="text-right">info@shokouh-lang.ir</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="border-t border-ink/5 py-6 text-center text-xs text-ink/40">
+    © ۱۴۰۳ زبان‌سرای شکوه. تمامی حقوق محفوظ است.
+  </div>
+</footer>
+
+<script>
+  // ============ Mobile menu ============
+  document.getElementById('menu-btn').addEventListener('click', () => {
+    const menu = document.getElementById('mobile-menu');
+    menu.classList.toggle('hidden');
+    menu.classList.toggle('flex');
+  });
+  document.querySelectorAll('#mobile-menu a').forEach(a => a.addEventListener('click', () => {
+    document.getElementById('mobile-menu').classList.add('hidden');
+    document.getElementById('mobile-menu').classList.remove('flex');
+  }));
+
+  // ============ Scroll reveal ============
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('is-visible');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => io.observe(el));
+
+  // ============ THREE.JS: Open Book Scene ============
+  (function initHeroScene() {
+    const wrap = document.getElementById('hero-canvas-wrap');
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(38, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
+    camera.position.set(0, 1.15, 6.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    wrap.appendChild(renderer.domElement);
+
+    // ---------- Lighting: bright, premium, metallic-on-white ----------
+    const hemi = new THREE.HemisphereLight(0xffffff, 0xdfe6ec, 0.9);
+    scene.add(hemi);
+
+    const key = new THREE.DirectionalLight(0xffffff, 1.3);
+    key.position.set(4, 6, 5);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.camera.near = 1;
+    key.shadow.camera.far = 20;
+    key.shadow.camera.left = -5;
+    key.shadow.camera.right = 5;
+    key.shadow.camera.top = 5;
+    key.shadow.camera.bottom = -5;
+    scene.add(key);
+
+    const fill = new THREE.DirectionalLight(0xc9d6e0, 0.5);
+    fill.position.set(-5, 2, -3);
+    scene.add(fill);
+
+    const rim = new THREE.PointLight(0xC9A15A, 0.6, 12);
+    rim.position.set(0, 3, -4);
+    scene.add(rim);
+
+    // ---------- Ground shadow catcher (invisible material, only shadow) ----------
+    const groundGeo = new THREE.PlaneGeometry(20, 20);
+    const groundMat = new THREE.ShadowMaterial({ opacity: 0.12 });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -1.35;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // ---------- The Book Group ----------
+    const bookGroup = new THREE.Group();
+    scene.add(bookGroup);
+
+    const slateMat = new THREE.MeshStandardMaterial({
+      color: 0x3B5A73,
+      metalness: 0.55,
+      roughness: 0.28,
+    });
+    const slateMatDark = new THREE.MeshStandardMaterial({
+      color: 0x24384a,
+      metalness: 0.6,
+      roughness: 0.25,
+    });
+    const pageMat = new THREE.MeshStandardMaterial({
+      color: 0xF5F7FA,
+      metalness: 0.05,
+      roughness: 0.65,
+    });
+    const goldMat = new THREE.MeshStandardMaterial({
+      color: 0xC9A15A,
+      metalness: 0.85,
+      roughness: 0.22,
+    });
+
+    // Spine (center hinge)
+    const spineGeo = new THREE.BoxGeometry(0.09, 2.2, 0.34);
+    const spine = new THREE.Mesh(spineGeo, slateMatDark);
+    spine.castShadow = true;
+    spine.receiveShadow = true;
+    bookGroup.add(spine);
+
+    // gold spine trim
+    const spineTrim = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.08, 0.345), goldMat);
+    spineTrim.position.y = 1.02;
+    bookGroup.add(spineTrim);
+    const spineTrim2 = spineTrim.clone();
+    spineTrim2.position.y = -1.02;
+    bookGroup.add(spineTrim2);
+
+    // Cover builder: cover + a small stack of "pages" as thin boxes fanned slightly
+    function buildHalf(direction) {
+      // direction: -1 = left cover, +1 = right cover
+      const half = new THREE.Group();
+
+      // Outer cover (slate, metallic)
+      const coverGeo = new THREE.BoxGeometry(1.85, 2.3, 0.05);
+      const cover = new THREE.Mesh(coverGeo, slateMat);
+      cover.position.x = direction * (1.85 / 2 + 0.045);
+      cover.castShadow = true;
+      cover.receiveShadow = true;
+      half.add(cover);
+
+      // thin gold edge line on outer border
+      const edgeGeo = new THREE.BoxGeometry(1.85, 2.3, 0.052);
+      const edgeMat = new THREE.MeshStandardMaterial({ color: 0xC9A15A, metalness: 0.9, roughness: 0.3, transparent: true, opacity: 0 });
+      // (kept subtle/omitted visually to avoid z-fighting; using wireframe accent instead)
+
+      // Page stack (slightly smaller, off-white, layered)
+      const pageCount = 5;
+      for (let i = 0; i < pageCount; i++) {
+        const w = 1.72 - i * 0.012;
+        const h = 2.16 - i * 0.012;
+        const pGeo = new THREE.BoxGeometry(w, h, 0.012);
+        const p = new THREE.Mesh(pGeo, pageMat);
+        p.position.x = direction * (w / 2 + 0.05);
+        p.position.z = 0.03 - i * 0.014;
+        p.castShadow = true;
+        p.receiveShadow = true;
+        half.add(p);
+      }
+
+      return half;
+    }
+
+    const leftHalf = buildHalf(-1);
+    const rightHalf = buildHalf(1);
+
+    // Pivot groups so covers rotate around the spine (open-book angle)
+    const leftPivot = new THREE.Group();
+    leftPivot.add(leftHalf);
+    const rightPivot = new THREE.Group();
+    rightPivot.add(rightHalf);
+
+    leftPivot.rotation.y = 0.42;   // open angle
+    rightPivot.rotation.y = -0.42;
+
+    bookGroup.add(leftPivot);
+    bookGroup.add(rightPivot);
+
+    bookGroup.rotation.x = -0.18;
+    bookGroup.scale.setScalar(1.05);
+
+    // floating accent: a small torus ring (abstract "language" motif) orbiting above the book
+    const ringGeo = new THREE.TorusGeometry(0.34, 0.045, 24, 80);
+    const ring = new THREE.Mesh(ringGeo, goldMat);
+    ring.position.set(1.5, 1.55, 0.4);
+    ring.rotation.x = Math.PI / 2.4;
+    ring.castShadow = true;
+    scene.add(ring);
+
+    const sphereGeo = new THREE.SphereGeometry(0.16, 32, 32);
+    const sphereMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.3, roughness: 0.15 });
+    const sphere = new THREE.Mesh(sphereGeo, sphereMat);
+    sphere.position.set(-1.65, -0.75, 0.6);
+    sphere.castShadow = true;
+    scene.add(sphere);
+
+    // ---------- Interaction state ----------
+    let targetRotY = 0, targetRotX = 0;
+    let curRotY = 0, curRotX = 0;
+    const baseGroupRotX = -0.18;
+
+    function onPointerMove(clientX, clientY) {
+      const rect = wrap.getBoundingClientRect();
+      const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = ((clientY - rect.top) / rect.height) * 2 - 1;
+      targetRotY = nx * 0.35;
+      targetRotX = ny * 0.15;
+    }
+
+    window.addEventListener('mousemove', (e) => onPointerMove(e.clientX, e.clientY));
+    wrap.addEventListener('touchmove', (e) => {
+      if (e.touches[0]) onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+
+    // Scroll-driven effect: rotate + lift as user scrolls hero away
+    let scrollProgress = 0;
+    function onScroll() {
+      const heroH = document.getElementById('home').offsetHeight;
+      scrollProgress = Math.min(Math.max(window.scrollY / heroH, 0), 1);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    // ---------- Resize ----------
+    function onResize() {
+      const w = wrap.clientWidth, h = wrap.clientHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+    window.addEventListener('resize', onResize);
+
+    // ---------- Animate ----------
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      if (!prefersReduced) {
+        curRotY += (targetRotY - curRotY) * 0.06;
+        curRotX += (targetRotX - curRotX) * 0.06;
+
+        bookGroup.rotation.y = curRotY + Math.sin(t * 0.3) * 0.03;
+        bookGroup.rotation.x = baseGroupRotX + curRotX;
+        bookGroup.position.y = Math.sin(t * 0.6) * 0.06 - scrollProgress * 1.4;
+        bookGroup.rotation.z = scrollProgress * 0.25;
+
+        ring.rotation.z = t * 0.6;
+        ring.position.y = 1.55 + Math.sin(t * 0.8) * 0.08;
+
+        sphere.position.y = -0.75 + Math.cos(t * 0.7) * 0.09;
+      }
+
+      renderer.render(scene, camera);
+    }
+    animate();
+    onResize();
+  })();
+</script>
+
+</body>
+</html>
